@@ -1,0 +1,195 @@
+
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>Alyssum - 로그인</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- <link rel="stylesheet" href="./css/font.css" /> -->
+<!-- css폰트 없어서 걍 주석 처리함-->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #f6f4f4;
+      margin: 0;
+    }
+
+
+    .login-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: calc(100vh - 80px);
+      background-color: #d5e8d4;
+      padding: 30px;
+    }
+
+    .login-box {
+      background-color: #f6f4f4;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .login-box h2 {
+      margin-bottom: 30px;
+      font-size: 2rem;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 12px 15px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 1rem;
+      background-color: #fff;
+    }
+
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      background-color: #f6e8b1;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .login-box button:hover {
+      background-color: #f3e19a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="bg-[#a7cba9] top-0 z-10">
+    <div class="max-w-7xl mx-auto grid grid-cols-3 items-center px-8 py-5">
+      <!-- Left: Hamburger Icon (비활성) -->
+      <div class="flex items-center">
+        <button class="text-white focus:outline-none" aria-label="메뉴">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Center: Logo -->
+      <div class="flex justify-center">
+        <span class="text-2xl font-bold tracking-wide text-white select-none">Alyssum</span>
+      </div>
+
+      <!-- Right: 회원가입 -->
+      <div class="flex justify-end text-sm">
+        <a href="./index.html" class="text-white px-3 py-1 transition hover:underline">회원가입</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 로그인 폼 -->
+  <div class="login-wrapper">
+    <div class="login-box">
+      <h2>로그인</h2>
+      <input type="text" placeholder="이메일" id="userEmail" />
+      <input type="password" placeholder="비밀번호" id="userPw" />
+      <button id="loginBtn">로그인</button>
+    </div>
+  </div>
+
+  <!-- 스크립트 -->
+  <script>
+    function handleLogin() {
+      const email = document.getElementById('userEmail').value.trim();
+      const pw = document.getElementById('userPw').value.trim();
+
+      if (!email || !pw) {
+        alert("이메일과비밀번호를 입력해주세요.");
+      } else {
+        alert(`환영합니다!`);
+        // TODO: 실제 로그인 로직 (서버 요청, 세션 저장 등)
+      }
+    }
+
+    // Enter 키 눌렀을 때 로그인 실행
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Enter') {
+        handleLogin();
+      }
+    });
+  </script>
+  <script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyACiRk9_TLxAjCN-rqXZJ4XRfTqoRAKXzk",
+    authDomain: "alyssum-24112.firebaseapp.com",
+    databaseURL: "https://alyssum-24112-default-rtdb.firebaseio.com",
+    projectId: "alyssum-24112",
+    storageBucket: "alyssum-24112.firebasestorage.app",
+    messagingSenderId: "618441085953",
+    appId: "1:618441085953:web:e457579f5774e063801c00"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+
+  import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+
+  document.getElementById('loginBtn').addEventListener('click', async (event) => {
+  event.preventDefault();
+  const email = document.getElementById('userEmail').value.trim(); //trim넣은 이유= 띄어쓰해서 해서 비번이랑 혼돈되지 않게하려고
+  const password = document.getElementById('userPw').value;
+  
+  // 로그인 처리
+
+const auth = getAuth();
+signInWithEmailAndPassword(auth, email, password)
+  .then((userCredential) => {
+    const user = userCredential.user;
+    alert('로그인 성공!');
+    window.location.href = "./mypage.html";
+  })
+  .catch((error) => {
+    console.log('로그인 실패')
+    console.error('로그인 실패:', error.message);
+    alert('로그인에 실패했습니다. 이메일 또는 비밀번호를 확인해주세요.');
+  });
+})
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

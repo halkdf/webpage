@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>Alyssum - 회원가입</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="./css/font.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #f6f4f4;
+      margin: 0;
+    }
+
+    .login-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: calc(100vh - 80px);
+      background-color: #d5e8d4;
+      padding: 30px;
+    }
+
+    .login-box {
+      background-color: #f6f4f4;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .login-box h2 {
+      margin-bottom: 30px;
+      font-size: 2rem;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 12px 15px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      background-color: #f6e8b1;
+      border: 1px solid #f6e8b1;
+      border-radius: 5px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .login-box button:hover {
+      background-color: #f0dc97;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="bg-[#a7cba9] top-0 z-10">
+    <div class="max-w-7xl mx-auto grid grid-cols-3 items-center px-8 py-5">
+      
+      <!-- Left: 빈 공간 -->
+      <div></div>
+
+      <!-- Center: Logo -->
+      <div class="flex justify-center">
+        <span class="text-2xl font-bold tracking-wide text-white select-none">Alyssum</span>
+      </div>
+
+      <!-- Right: 로그인 링크 -->
+      <div class="flex justify-end text-sm pr-0">
+        <a href="./로그인페이지.html" class="text-white px-3 py-1 transition hover:underline">로그인</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 회원가입 폼 -->
+  <div class="login-wrapper">
+    <div class="login-box">
+      <h2>회원가입</h2>
+      <input type="email" placeholder="이메일" id="userEmail" />
+      <input type="password" placeholder="비밀번호" id="userPw" />
+      <input type="password" placeholder="비밀번호 확인" id="userPwCheck" />
+      <button id="handleSignup2">회원가입</button>
+    </div>
+  </div>
+
+  <script>
+    function handleSignup() {
+      const id = document.getElementById('userEmail').value.trim();
+      const pw = document.getElementById('userPw').value;
+      const pwCheck = document.getElementById('userPwCheck').value;
+
+      if (!id || !pw || !pwCheck) {
+        alert("모든 항목을 입력해주세요.");
+        return;
+      }
+
+      if (pw !== pwCheck) {
+        alert("비밀번호가 일치하지 않습니다.");
+        return;
+      }
+
+      // 성공 메시지
+      alert(`환영합니다, ${id}님!`);
+      
+      // 여기에 서버 연동 로직 추가 가능
+      // 예: fetch("/api/signup", { method: "POST", body: ... })
+    }
+
+    // Enter 키 눌렀을 때 로그인 실행
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Enter') {
+        handleSignup();
+      }
+    });
+  </script>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyACiRk9_TLxAjCN-rqXZJ4XRfTqoRAKXzk",
+    authDomain: "alyssum-24112.firebaseapp.com",
+    projectId: "alyssum-24112",
+    storageBucket: "alyssum-24112.firebasestorage.app",
+    messagingSenderId: "618441085953",
+    appId: "1:618441085953:web:e457579f5774e063801c00"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+
+
+document.getElementById('handleSignup2').addEventListener('click', (event) => {
+  event.preventDefault()
+  const email = document.getElementById('userEmail').value.trim(); //trim넣은 이유= 띄어쓰해서 해서 비번이랑 혼돈되지 않게하려고
+  const password = document.getElementById('userPw').value;
+  console.log(email, password)
+
+
+
+  const auth = getAuth();
+  createUserWithEmailAndPassword(auth, email, password)
+  .then((userCredential) => {
+    // Signed up 
+    console.log(userCredential)
+    const user = userCredential.user;
+    // ...
+  })
+  .catch((error) => {
+    console.log('error')
+    const errorCode = error.code;
+    const errorMessage = error.message;
+    // ..
+  });
+})
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
