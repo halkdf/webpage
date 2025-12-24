@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Alyssum - 마이페이지</title>
-<!-- <link rel="stylesheet" href="./css/font.css" /> -->
-<!-- css폰트 없어서 걍 주석 처리함-->
+  <!-- Firebase SDK 추가 -->
+  <script src="https://www.gstatic.com/firebasejs/12.6.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.6.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore-compat.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * {
@@ -18,33 +20,20 @@
       background: #f6f4f4;
     }
 
-    header {
-      background-color: #a7cba9;
-      color: white;
-      padding: 20px;
-      text-align: center;
-      font-size: 24px;
-    }
-
     .profile-section {
-      display: flex;
       padding: 2rem;
       background-color: white;
     }
 
-    .profile-image {
-      width: 200px;
-      height: 200px;
-      background-color: #ccc;
-      margin-right: 2rem;
-    }
-
     .profile-info h2 {
       margin-bottom: 0.5rem;
+      font-size: 24px;
+      font-weight: bold;
     }
 
     .profile-info p {
       margin-bottom: 0.3rem;
+      color: #666;
     }
 
     .recent-posts {
@@ -55,6 +44,8 @@
 
     .recent-posts h3 {
       margin-bottom: 1rem;
+      font-size: 20px;
+      font-weight: bold;
     }
 
     .post-list {
@@ -67,14 +58,34 @@
     .post {
       background-color: #fff9b0;
       padding: 1rem;
-      width: 180px;
+      width: 200px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: transform 0.2s;
     }
 
-    .post-image {
-      width: 100%;
-      height: 120px;
-      background-color: #bbb;
+    .post:hover {
+      transform: translateY(-5px);
+    }
+
+    .post-title {
+      font-weight: bold;
       margin-bottom: 0.5rem;
+      font-size: 16px;
+    }
+
+    .post-content {
+      font-size: 14px;
+      color: #666;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .post-date {
+      font-size: 12px;
+      color: #999;
+      margin-top: 0.5rem;
     }
 
     .features {
@@ -85,6 +96,8 @@
 
     .features h3 {
       margin-bottom: 1.5rem;
+      font-size: 20px;
+      font-weight: bold;
     }
 
     .feature-icons {
@@ -97,33 +110,17 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      cursor: pointer;
     }
 
-    footer {
-      background-color: #b2e2b2;
-      padding: 2rem;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
+    .feature-icons a {
+      text-decoration: none;
+      color: inherit;
     }
 
-    .contact, .hours {
-      width: 45%;
-    }
-
-    .map {
-      width: 45%;
-      background-color: #a3d9a3;
-      height: 100px;
-      text-align: center;
-      line-height: 100px;
-    }
-
-    .footer-note {
-      text-align: center;
-      padding: 1rem;
-      background-color: #94d494;
-      font-weight: bold;
+    .loading {
+      color: #999;
+      padding: 20px;
     }
   </style>
 </head>
@@ -131,7 +128,7 @@
 
   <!-- Header -->
   <header class="bg-[#a7cba9] top-0 z-10">
-    <div class="max-w-7xl mx-auto grid grid-cols-3 items-center px-6 py-1">
+    <div class="max-w-7xl mx-auto grid grid-cols-3 items-center px-6 py-4">
       <!-- Hamburger Menu -->
       <div class="flex items-center">
         <button id="menu-button" class="text-white focus:outline-none" aria-label="메뉴">
@@ -144,6 +141,11 @@
       <!-- Center: Logo -->
       <div class="flex justify-center">
         <span class="text-2xl font-bold tracking-wide text-white select-none">Alyssum</span>
+      </div>
+
+      <!-- Logout Button -->
+      <div class="flex justify-end">
+        <button id="logout-button" class="text-white text-sm px-4 py-1 hover:underline">로그아웃</button>
       </div>
     </div>
   </header>
@@ -162,16 +164,17 @@
 
   <!-- 프로필 섹션 -->
   <section class="profile-section">
-    <div class="profile-image"></div>
     <div class="profile-info">
-      <h2>이름</h2>
-      <p>이 페이지에 관한 설명</p>
+      <h2 id="userName">사용자</h2>
+      <p id="userEmail">이메일을 불러오는 중...</p>
+      <p id="userStats">작성한 글: 0개</p>
     </div>
   </section>
 
   <!-- 최근 게시글 -->
   <section class="recent-posts" id="recentPostsSection">
     <h3>최근 일기</h3>
+    <div class="loading" id="loadingPosts">게시글을 불러오는 중...</div>
     <div class="post-list" id="postList"></div>
   </section>
 
@@ -179,16 +182,31 @@
   <section class="features">
     <h3>기능</h3>
     <div class="feature-icons">
-      <div>➕<a href="./작성페이지.html">새글쓰기</a></div>
-      <div>💾<br>데이터 백업</div>
-      <div>⏫<br>데이터 불러오기</div>
+      <div>
+        <a href="./작성페이지.html">
+          ➕<br>새글쓰기
+        </a>
+      </div>
     </div>
   </section>
 
-  <!-- Footer 영역은 필요 시 추가 -->
-
   <!-- 스크립트 -->
   <script>
+    // Firebase 초기화
+    const firebaseConfig = {
+      apiKey: "AIzaSyACiRk9_TLxAjCN-rqXZJ4XRfTqoRAKXzk",
+      authDomain: "alyssum-24112.firebaseapp.com",
+      databaseURL: "https://alyssum-24112-default-rtdb.firebaseio.com",
+      projectId: "alyssum-24112",
+      storageBucket: "alyssum-24112.firebasestorage.app",
+      messagingSenderId: "618441085953",
+      appId: "1:618441085953:web:e457579f5774e063801c00"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
     // 햄버거 메뉴 동작
     const menuButton = document.getElementById('menu-button');
     const sideMenu = document.getElementById('side-menu');
@@ -208,37 +226,92 @@
     closeButton.addEventListener('click', closeMenu);
     overlay.addEventListener('click', closeMenu);
 
- // 최근 일기 렌더링 파트는 렌더링 구현 안 돼서 실행 못함. 나중에 할거라서 삭제함
+    // 로그아웃 기능
+    document.getElementById('logout-button').addEventListener('click', () => {
+      if (confirm('로그아웃 하시겠습니까?')) {
+        auth.signOut().then(() => {
+          alert('로그아웃되었습니다.');
+          window.location.href = './로그인페이지.html';
+        });
+      }
+    });
 
+    // 프로필 정보 표시
+    function displayUserProfile(user) {
+      const userName = document.getElementById('userName');
+      const userEmail = document.getElementById('userEmail');
+
+      // 이메일에서 @ 앞부분을 이름으로 사용
+      const displayName = user.email.split('@')[0];
+      
+      userName.textContent = displayName;
+      userEmail.textContent = user.email;
+    }
+
+    // 최근 게시글 불러오기
+    function loadRecentPosts(user) {
+      const postList = document.getElementById('postList');
+      const loadingPosts = document.getElementById('loadingPosts');
+      const userStats = document.getElementById('userStats');
+
+      db.collection("posts")
+        .where("uid", "==", user.uid)
+        .orderBy("createdAt", "desc")
+        .limit(3)
+        .get()
+        .then((querySnapshot) => {
+          loadingPosts.style.display = 'none';
+
+          // 총 게시글 수 표시
+          userStats.textContent = `작성한 글: ${querySnapshot.size}개`;
+
+          if (querySnapshot.empty) {
+            postList.innerHTML = '<p class="loading">작성한 게시글이 없습니다.</p>';
+            return;
+          }
+
+          querySnapshot.forEach((doc) => {
+            const data = doc.data();
+            const postDiv = document.createElement('div');
+            postDiv.className = 'post';
+
+            const title = data.headline || '제목 없음';
+            const content = data.content || '';
+            const date = data.createdAt 
+              ? data.createdAt.toDate().toLocaleDateString('ko-KR')
+              : '';
+
+            postDiv.innerHTML = `
+              <div class="post-title">${title}</div>
+              <div class="post-content">${content}</div>
+              <div class="post-date">${date}</div>
+            `;
+
+            postDiv.addEventListener('click', () => {
+              window.location.href = `게시글상세페이지.html?id=${doc.id}`;
+            });
+
+            postList.appendChild(postDiv);
+          });
+        })
+        .catch((error) => {
+          console.error("Error loading posts:", error);
+          loadingPosts.textContent = '게시글을 불러오는 중 오류가 발생했습니다.';
+        });
+    }
+
+    // 인증 상태 확인
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        console.log('로그인된 사용자:', user.uid);
+        displayUserProfile(user);
+        loadRecentPosts(user);
+      } else {
+        console.log('로그인되지 않음');
+        alert('로그인이 필요합니다.');
+        window.location.href = './로그인페이지.html';
+      }
+    });
   </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
